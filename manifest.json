@@ -1,0 +1,16 @@
+{
+"name": "Fretboard Master - ギター指板トレーナー",
+"short_name": "指板マスター",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#020617",
+"theme_color": "#0f172a",
+"icons": [
+{
+"src": "./icon.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+}
+]
+}
