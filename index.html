@@ -949,6 +949,9 @@
         // 初期問題のセットアップ
         window.addEventListener('DOMContentLoaded', () => {
             setupPWA();
+            if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
             generateNextQuestion();
         });
     </script>
