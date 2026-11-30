@@ -1,16 +1,24 @@
 {
-  "name": "Fretboard Master - ギター指板トレーナー",
-  "short_name": "指板マスター",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#0f172a",
+  "short_name": "ChaosClock",
+  "name": "Unified Chaos Theory Clock",
+  "description": "Luminous-Digital V26.2.20",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "icon-192.png",
+      "type": "image/png",
       "sizes": "192x192",
-      "type": "image/png"
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
     }
-  ]
+  ],
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF8EE",
+  "theme_color": "#07AAD9"
 }
