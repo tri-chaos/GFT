@@ -1,24 +1,24 @@
 {
-  "short_name": "ChaosClock",
-  "name": "Unified Chaos Theory Clock",
-  "description": "Luminous-Digital V26.2.20",
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "any"
-    }
-  ],
-  "start_url": "index.html",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#FFF8EE",
-  "theme_color": "#07AAD9"
+"short_name": "GFT",
+"name": "Fretboard Master",
+"description": "マイク音声認識ギター指板トレーニング",
+"icons": [
+{
+"src": "icon-192.png",
+"type": "image/png",
+"sizes": "192x192",
+"purpose": "any maskable"
+},
+{
+"src": "icon-512.png",
+"type": "image/png",
+"sizes": "512x512",
+"purpose": "any"
+}
+],
+"start_url": "index.html",
+"display": "standalone",
+"orientation": "any",
+"background_color": "#020617",
+"theme_color": "#0f172a"
 }
