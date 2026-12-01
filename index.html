@@ -133,7 +133,7 @@
                 </div>
 
                 <label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-700/70 self-start sm:self-auto">
-                    <input type="checkbox" id="excludeAccidentalsCheck" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-amber-500">
+                    <input type="checkbox" id="excludeAccidentalsCheck" checked class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-amber-500">
                     <span># / ♭ を除外 (幹音のみ)</span>
                 </label>
             </div>
@@ -148,11 +148,11 @@
                             </svg>
                             マイク入力感度 (最大1500%)
                         </span>
-                        <span id="micGainValue" class="text-[11px] font-mono font-bold text-amber-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">300%</span>
+                        <span id="micGainValue" class="text-[11px] font-mono font-bold text-amber-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">1500%</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-[10px] text-slate-500 shrink-0">50%</span>
-                        <input type="range" id="micGainSlider" min="0.5" max="15.0" step="0.5" value="3.0" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                        <input type="range" id="micGainSlider" min="0.5" max="15.0" step="0.5" value="15.0" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
                         <span class="text-[10px] text-slate-500 shrink-0">1500%</span>
                     </div>
                 </div>
@@ -166,11 +166,11 @@
                             </svg>
                             ノイズカット (左端でOFF)
                         </span>
-                        <span id="noiseGateValue" class="text-[11px] font-mono font-bold text-emerald-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">OFF (高感度)</span>
+                        <span id="noiseGateValue" class="text-[11px] font-mono font-bold text-emerald-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">OFF (標準)</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-[10px] text-slate-500 shrink-0">OFF</span>
-                        <input type="range" id="noiseGateSlider" min="0.0005" max="0.06" step="0.0005" value="0.001" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                        <input type="range" id="noiseGateSlider" min="0.0005" max="0.06" step="0.0005" value="0.015" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
                         <span class="text-[10px] text-slate-500 shrink-0">強</span>
                     </div>
                 </div>
