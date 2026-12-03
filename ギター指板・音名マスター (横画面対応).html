@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ギター指板・音名マスター</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #0f172a; /* slate-900 */
+            color: #f8fafc;
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ローズウッド風の指板テクスチャとグラデーション */
+        .fretboard-wood {
+            background: linear-gradient(180deg, #3e2315 0%, #2a160c 50%, #1e0f08 100%);
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.8), 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 金属フレットの立体感 */
+        .fret-wire {
+            background: linear-gradient(90deg, #64748b 0%, #f1f5f9 45%, #cbd5e1 65%, #334155 100%);
+            box-shadow: 1px 0 3px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ナット（0フレット）の象牙風スタイル */
+        .nut-bone {
+            background: linear-gradient(90deg, #cbd5e1 0%, #f8fafc 50%, #94a3b8 100%);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.9);
+        }
+
+        /* 弦の表現（太さと巻線感） */
+        .string-1 { height: 1.5px; background: linear-gradient(180deg, #f8fafc, #94a3b8); box-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+        .string-2 { height: 2px; background: linear-gradient(180deg, #f1f5f9, #94a3b8); box-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+        .string-3 { height: 2.5px; background: linear-gradient(180deg, #e2e8f0, #64748b); box-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+        .string-4 { height: 3px; background: repeating-linear-gradient(90deg, #d97706, #f59e0b 2px, #92400e 3px); box-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+        .string-5 { height: 3.8px; background: repeating-linear-gradient(90deg, #d97706, #fbbf24 2px, #78350f 4px); box-shadow: 0 2px 3px rgba(0,0,0,0.9); }
+        .string-6 { height: 4.5px; background: repeating-linear-gradient(90deg, #b45309, #f59e0b 3px, #451a03 5px); box-shadow: 0 2px 4px rgba(0,0,0,0.9); }
+
+        /* ターゲットマーカーのパルスアニメーション */
+        @keyframes pulse-ring {
+            0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .target-marker {
+            animation: pulse-ring 1.8s infinite;
+        }
+
+        /* スクロールバー非表示（横スクロール用） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 縦画面時の警告オーバーレイ（スマホサイズで縦持ちの場合のみ表示） */
+        @media screen and (orientation: portrait) and (max-width: 768px) {
+            #portrait-warning {
+                display: flex !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between select-none">
+
+    <!-- 縦画面時の横向き推奨オーバーレイ -->
+    <div id="portrait-warning" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+        <div class="w-16 h-16 mb-4 text-amber-400 animate-bounce">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-full h-full">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+            </svg>
+        </div>
+        <h2 class="text-xl font-bold text-white mb-2">スマホを横向きにしてください</h2>
+        <p class="text-sm text-slate-300 mb-6">ギターのネックを実物に近い比率で表示するため、横画面（ランドスケープ）でのプレイに最適化されています。</p>
+        <button onclick="document.getElementById('portrait-warning').style.setProperty('display', 'none', 'important')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs border border-slate-700">
+            このまま続ける
+        </button>
+    </div>
+
+    <!-- ヘッダー（コンパクト設計） -->
+    <header class="h-11 px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <h1 class="text-sm sm:text-base font-bold text-amber-400 tracking-tight flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500">
+                    <path fill-rule="evenodd" d="M19.952 1.651a.75.75 0 01.298.599V16.303a3 3 0 01-2.176 2.884l-1.32.377a2.553 2.553 0 11-1.403-4.909l2.311-.66a1.5 1.5 0 001.088-1.442V6.994l-9 2.572v9.737a3 3 0 01-2.176 2.884l-1.32.377a2.553 2.553 0 11-1.402-4.909l2.31-.66a1.5 1.5 0 001.088-1.442V5.25a.75.75 0 01.544-.721l10.5-3a.75.75 0 01.658.122z" clip-rule="evenodd" />
+                </svg>
+                Fretboard Master
+            </h1>
+            <!-- ステータスバッジ -->
+            <div class="flex items-center gap-2 text-xs bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">
+                <span class="text-slate-400">正解: <strong id="score-correct" class="text-emerald-400 font-bold">0</strong></span>
+                <span class="text-slate-600">|</span>
+                <span class="text-slate-400">連続: <strong id="score-streak" class="text-amber-400 font-bold">0</strong></span>
+                <span class="text-slate-600 hidden sm:inline">|</span>
+                <span class="text-slate-400 hidden sm:inline">正答率: <strong id="score-rate" class="text-sky-400 font-bold">0%</strong></span>
+            </div>
+        </div>
+
+        <!-- 右側コントロール -->
+        <div class="flex items-center gap-2">
+            <!-- 現在の設定サマリータグ（タップで設定へ） -->
+            <button id="btn-active-filters" onclick="toggleSettingsModal(true)" class="hidden md:flex items-center gap-1.5 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700 transition">
+                <span id="filter-summary-text">全弦 / #・♭あり / 開放あり</span>
+            </button>
+
+            <!-- サウンドON/OFF -->
+            <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition" title="サウンド切替">
+                <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+                    <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 011.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 11-1.06-1.06 8.25 8.25 0 000-11.668.75.75 0 010-1.06z" />
+                    <path d="M15.932 7.757a.75.75 0 011.061 0 6 6 0 010 8.486.75.75 0 01-1.06-1.061 4.5 4.5 0 000-6.364.75.75 0 010-1.06z" />
+                </svg>
+                <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 hidden text-slate-500">
+                    <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM17.78 9.22a.75.75 0 10-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 001.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 101.06-1.06L20.56 12l1.72-1.72a.75.75 0 00-1.06-1.06l-1.72 1.72-1.72-1.72z" />
+                </svg>
+            </button>
+
+            <!-- 音をもう一度聴くボタン -->
+            <button onclick="playCurrentNote()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 flex items-center gap-1 transition active:scale-95">
+                <span>🔊 試聴</span>
+            </button>
+
+            <!-- 出題設定ボタン -->
+            <button onclick="toggleSettingsModal(true)" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1 shadow-sm transition active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+                    <path fill-rule="evenodd" d="M7.84 1.804A1 1 0 018.82 1h2.36a1 1 0 01.98.804l.331 1.652a6.993 6.993 0 011.929 1.115l1.598-.54a1 1 0 011.186.447l1.18 2.044a1 1 0 01-.205 1.251l-1.267 1.113a7.047 7.047 0 010 2.228l1.267 1.113a1 1 0 01.206 1.25l-1.18 2.045a1 1 0 01-1.187.447l-1.598-.54a6.993 6.993 0 01-1.929 1.115l-.33 1.652a1 1 0 01-.98.804H8.82a1 1 0 01-.98-.804l-.331-1.652a6.993 6.993 0 01-1.929-1.115l-1.598.54a1 1 0 01-1.186-.447l-1.18-2.044a1 1 0 01.205-1.251l1.267-1.114a7.05 7.05 0 010-2.227L1.821 7.773a1 1 0 01-.206-1.25l1.18-2.045a1 1 0 011.187-.447l1.598.54A6.993 6.993 0 017.51 3.456l.33-1.652zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+                </svg>
+                <span>出題設定</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- メインエリア：ギター指板ビュー -->
+    <main class="relative flex-1 flex flex-col justify-center items-center bg-slate-950 px-2 py-1 overflow-hidden">
+        
+        <!-- 問題テキスト＆フィードバックバナー -->
+        <div class="w-full max-w-5xl flex items-center justify-between px-2 mb-1.5 h-7">
+            <div class="flex items-center gap-2">
+                <span id="question-badge" class="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-amber-300">
+                    第6弦 / 5フレット
+                </span>
+                <span class="text-xs text-slate-400 hidden sm:inline">赤いマーカーの音名を答えてください</span>
+            </div>
+
+            <!-- フィードバック表示領域 -->
+            <div id="feedback-msg" class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full transition-all duration-200 opacity-0">
+                正解！
+            </div>
+        </div>
+
+        <!-- ギターネックコンテナ（横幅いっぱい・実物比率） -->
+        <div class="w-full max-w-6xl flex flex-col items-center">
+            <!-- ネック本体 -->
+            <div id="fretboard-wrapper" class="w-full relative rounded-r-lg border-y-2 border-r-2 border-amber-950/80 shadow-2xl overflow-x-auto no-scrollbar">
+                <!-- 内部キャンバス（レスポンシブに幅を計算） -->
+                <div id="fretboard" class="fretboard-wood relative w-full h-40 sm:h-48 md:h-56 flex select-none">
+                    <!-- JSでフレット・インレイ・弦・マーカーを動的生成 -->
+                </div>
+            </div>
+
+            <!-- フレット番号ラベル行 -->
+            <div id="fret-numbers" class="w-full max-w-6xl relative h-5 flex text-[10px] sm:text-xs font-semibold text-slate-400 mt-1">
+                <!-- JSでフレット番号を配置 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- フッター：音名回答ボタンパネル -->
+    <footer class="bg-slate-900 border-t border-slate-800 p-2 sm:p-3 shrink-0 z-20">
+        <div class="max-w-5xl mx-auto flex flex-col gap-1.5">
+            
+            <!-- 幹音（ナチュラル：C, D, E, F, G, A, B） -->
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+                <button onclick="submitAnswer('C')" data-note="C" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>C</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">ド</span>
+                </button>
+                <button onclick="submitAnswer('D')" data-note="D" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>D</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">レ</span>
+                </button>
+                <button onclick="submitAnswer('E')" data-note="E" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>E</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">ミ</span>
+                </button>
+                <button onclick="submitAnswer('F')" data-note="F" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>F</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">ファ</span>
+                </button>
+                <button onclick="submitAnswer('G')" data-note="G" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>G</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">ソ</span>
+                </button>
+                <button onclick="submitAnswer('A')" data-note="A" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>A</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">ラ</span>
+                </button>
+                <button onclick="submitAnswer('B')" data-note="B" class="note-btn h-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-white active:bg-amber-200 text-slate-900 font-extrabold text-base sm:text-lg shadow-md border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition-all flex flex-col items-center justify-center leading-none">
+                    <span>B</span>
+                    <span class="text-[9px] font-medium text-slate-500 mt-0.5">シ</span>
+                </button>
+            </div>
+
+            <!-- 派生音（シャープ・フラット：C#/Db, D#/Eb, F#/Gb, G#/Ab, A#/Bb） -->
+            <div id="accidental-buttons-row" class="grid grid-cols-5 gap-1.5 sm:gap-2.5 px-4 sm:px-10 transition-all duration-200">
+                <button onclick="submitAnswer('C#')" data-note="C#" class="note-btn accidental-btn h-10 sm:h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-amber-300 font-bold text-xs sm:text-sm shadow border-b-4 border-slate-950 active:border-b-0 active:translate-y-0.5 transition-all flex items-center justify-center">
+                    C♯ / D♭
+                </button>
+                <button onclick="submitAnswer('D#')" data-note="D#" class="note-btn accidental-btn h-10 sm:h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-amber-300 font-bold text-xs sm:text-sm shadow border-b-4 border-slate-950 active:border-b-0 active:translate-y-0.5 transition-all flex items-center justify-center">
+                    D♯ / E♭
+                </button>
+                <button onclick="submitAnswer('F#')" data-note="F#" class="note-btn accidental-btn h-10 sm:h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-amber-300 font-bold text-xs sm:text-sm shadow border-b-4 border-slate-950 active:border-b-0 active:translate-y-0.5 transition-all flex items-center justify-center">
+                    F♯ / G♭
+                </button>
+                <button onclick="submitAnswer('G#')" data-note="G#" class="note-btn accidental-btn h-10 sm:h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-amber-300 font-bold text-xs sm:text-sm shadow border-b-4 border-slate-950 active:border-b-0 active:translate-y-0.5 transition-all flex items-center justify-center">
+                    G♯ / A♭
+                </button>
+                <button onclick="submitAnswer('A#')" data-note="A#" class="note-btn accidental-btn h-10 sm:h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-600 text-amber-300 font-bold text-xs sm:text-sm shadow border-b-4 border-slate-950 active:border-b-0 active:translate-y-0.5 transition-all flex items-center justify-center">
+                    A♯ / B♭
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 出題設定モーダル -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- モーダルヘッダー -->
+            <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                    <span class="text-amber-400">⚙️</span> 出題オプション設定
+                </h2>
+                <button onclick="toggleSettingsModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- モーダルボディ（横画面でも見やすい2カラム構成） -->
+            <div class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                
+                <!-- 左カラム：出題する弦の選択 -->
+                <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-700/60">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-200">出題する弦（複数選択可）</span>
+                        <button onclick="selectAllStrings()" class="text-[11px] text-amber-400 hover:underline">すべて選択</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2" id="string-checkboxes">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="1" checked class="peer sr-only string-opt" onchange="validateStringSelection(this)">
+                            <div class="py-2 px-1 text-center rounded-lg bg-slate-900 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300 font-bold transition">
+                                1弦 (E)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="2" checked class="peer sr-only string-opt" onchange="validateStringSelection(this)">
+                            <div class="py-2 px-1 text-center rounded-lg bg-slate-900 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300 font-bold transition">
+                                2弦 (B)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="3" checked class="peer sr-only string-opt" onchange="validateStringSelection(this)">
+                            <div class="py-2 px-1 text-center rounded-lg bg-slate-900 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300 font-bold transition">
+                                3弦 (G)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="4" checked class="peer sr-only string-opt" onchange="validateStringSelection(this)">
+                            <div class="py-2 px-1 text-center rounded-lg bg-slate-900 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300 font-bold transition">
+                                4弦 (D)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="5" checked class="peer sr-only string-opt" onchange="validateStringSelection(this)">
+                            <div class="py-2 px-1 text-center rounded-lg bg-slate-900 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300 font-bold transition">
+                                5弦 (A)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="6" checked class="peer sr-only string-opt" onchange="validateStringSelection(this)">
+                            <div class="py-2 px-1 text-center rounded-lg bg-slate-900 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-400 peer-checked:text-amber-300 font-bold transition">
+                                6弦 (E)
+                            </div>
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">※特定の1本だけ集中練習することも可能です</p>
+                </div>
+
+                <!-- 右カラム：除外オプション＆フレット範囲 -->
+                <div class="flex flex-col gap-3">
+                    <!-- 除外スイッチ群 -->
+                    <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-700/60 flex flex-col gap-2.5">
+                        <span class="font-bold text-slate-200">出題フィルター</span>
+                        
+                        <!-- #・♭を除外 -->
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-slate-200">♯・♭を除外する</div>
+                                <div class="text-[11px] text-slate-400">幹音（C, D, E, F, G, A, B）のみ出題</div>
+                            </div>
+                            <input type="checkbox" id="opt-exclude-accidentals" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                        </label>
+
+                        <hr class="border-slate-700/60">
+
+                        <!-- 開放弦を除外 -->
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-slate-200">開放弦（0フレット）を除外する</div>
+                                <div class="text-[11px] text-slate-400">1フレット以降の押弦ポジションのみ出題</div>
+                            </div>
+                            <input type="checkbox" id="opt-exclude-open" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                        </label>
+                    </div>
+
+                    <!-- 表示フレット数 -->
+                    <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-700/60">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-bold text-slate-200">最大フレット範囲</span>
+                            <span id="max-fret-label" class="font-bold text-amber-400">12フレットまで</span>
+                        </div>
+                        <input type="range" id="opt-max-fret" min="5" max="15" value="12" oninput="document.getElementById('max-fret-label').textContent = this.value + 'フレットまで'" class="w-full accent-amber-500 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- モーダルフッター -->
+            <div class="px-4 py-3 bg-slate-800/80 border-t border-slate-700 flex items-center justify-between">
+                <button onclick="resetScore()" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-700 transition">
+                    スコアをリセット
+                </button>
+                <button onclick="applySettings()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition active:scale-95">
+                    設定を適用して問題更新
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 音楽理論・ギター指板データ定義
+        // ==========================================
+        const CHROMATIC_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const NATURAL_NOTES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
+        // 標準チューニング（1弦＝高音E4 〜 6弦＝低音E2）
+        // MIDIノート番号も保持して正確な音程を鳴らす
+        const STRINGS_CONFIG = [
+            { stringNum: 1, name: '1弦', openNote: 'E', baseMidi: 64 }, // E4
+            { stringNum: 2, name: '2弦', openNote: 'B', baseMidi: 59 }, // B3
+            { stringNum: 3, name: '3弦', openNote: 'G', baseMidi: 55 }, // G3
+            { stringNum: 4, name: '4弦', openNote: 'D', baseMidi: 50 }, // D3
+            { stringNum: 5, name: '5弦', openNote: 'A', baseMidi: 45 }, // A2
+            { stringNum: 6, name: '6弦', openNote: 'E', baseMidi: 40 }  // E2
+        ];
+
+        // インレイ（ポジションマーク）を入れるフレット番号
+        const SINGLE_DOT_FRETS = [3, 5, 7, 9, 15];
+        const DOUBLE_DOT_FRETS = [12];
+
+        // アプリ状態管理
+        const state = {
+            selectedStrings: [1, 2, 3, 4, 5, 6],
+            excludeAccidentals: false,
+            excludeOpenStrings: false,
+            maxFret: 12,
+            soundEnabled: true,
+            currentQuestion: null, // { stringNum, fret, note, midi }
+            isAnswering: false,
+            stats: {
+                correct: 0,
+                total: 0,
+                streak: 0
+            }
+        };
+
+        // ==========================================
+        // 2. Web Audio API ギターシンセ音源
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playGuitarTone(midiNote) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const freq = 440 * Math.pow(2, (midiNote - 69) / 12);
+
+                // ギターの撥弦に近い倍音構成（三角波＋ノコギリ波＋ローパスフィルタ）
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const gainNode = audioCtx.createGain();
+
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+
+                osc2.type = 'sawtooth';
+                osc2.frequency.setValueAtTime(freq, now);
+
+                // フィルタで弾いた瞬間の明るさから減衰を表現
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(freq * 6, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.8);
+
+                // エンベロープ（アタック速く、自然なサスティン）
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.linearRampToValueAtTime(0.28, now + 0.015);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+                // ミックス比
+                const osc2Gain = audioCtx.createGain();
+                osc2Gain.gain.value = 0.25;
+
+                osc1.connect(filter);
+                osc2.connect(osc2Gain);
+                osc2Gain.connect(filter);
+
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 1.65);
+                osc2.stop(now + 1.65);
+            } catch (e) {
+                console.warn('Audio playback error:', e);
+            }
+        }
+
+        function playEffectSound(isCorrect) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                if (isCorrect) {
+                    // 軽快なピンポン音
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(1174.66, now + 0.08); // D6
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else {
+                    // 低いブザー音
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.2);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.23);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+            if (state.soundEnabled) playCurrentNote();
+        }
+
+        function playCurrentNote() {
+            if (state.currentQuestion) {
+                playGuitarTone(state.currentQuestion.midi);
+            }
+        }
+
+        // ==========================================
+        // 3. 実物比率（対数スケール）のフレットボード描画
+        // ==========================================
+        /**
+         * 12平均律の物理法則に基づくフレット間隔比率を計算
+         * d_n = 1 - 2^(-n/12)
+         */
+        function getFretPositions(maxFret) {
+            const nutWidthPct = 4.2; // ナット（0フレット開放弦エリア）の幅(%)
+            const availablePct = 100 - nutWidthPct;
+            const totalScale = 1 - Math.pow(2, -maxFret / 12);
+
+            const frets = [];
+            // 0フレット（開放弦エリア）
+            frets.push({
+                fret: 0,
+                leftPct: 0,
+                widthPct: nutWidthPct,
+                centerPct: nutWidthPct / 2
+            });
+
+            let prevPos = 0;
+            for (let f = 1; f <= maxFret; f++) {
+                const rawPos = (1 - Math.pow(2, -f / 12)) / totalScale;
+                const leftPct = nutWidthPct + prevPos * availablePct;
+                const widthPct = (rawPos - prevPos) * availablePct;
+                frets.push({
+                    fret: f,
+                    leftPct: leftPct,
+                    widthPct: widthPct,
+                    centerPct: leftPct + widthPct / 2
+                });
+                prevPos = rawPos;
+            }
+            return frets;
+        }
+
+        function renderFretboard() {
+            const boardEl = document.getElementById('fretboard');
+            const numbersEl = document.getElementById('fret-numbers');
+            boardEl.innerHTML = '';
+            numbersEl.innerHTML = '';
+
+            const fretPositions = getFretPositions(state.maxFret);
+
+            // 1. フレット区画・フレットワイヤー・インレイの描画
+            fretPositions.forEach((fp) => {
+                // フレット区画
+                const cell = document.createElement('div');
+                cell.style.left = `${fp.leftPct}%`;
+                cell.style.width = `${fp.widthPct}%`;
+                cell.className = 'absolute top-0 bottom-0 flex items-center justify-center';
+
+                if (fp.fret === 0) {
+                    // 開放弦（ヘッド側ナット領域）
+                    cell.classList.add('bg-slate-900/90', 'border-r-4', 'border-slate-200');
+                    // ナットの質感オーバーレイ
+                    const nut = document.createElement('div');
+                    nut.className = 'nut-bone absolute right-0 top-0 bottom-0 w-1.5 z-10';
+                    cell.appendChild(nut);
+                } else {
+                    // 通常のフレットワイヤー（右端）
+                    const wire = document.createElement('div');
+                    wire.className = 'fret-wire absolute right-0 top-0 bottom-0 w-[2.5px] sm:w-[3px] z-10';
+                    cell.appendChild(wire);
+
+                    // ポジションマーク（白蝶貝風ドットインレイ）
+                    if (SINGLE_DOT_FRETS.includes(fp.fret)) {
+                        const dot = document.createElement('div');
+                        dot.className = 'w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-100/80 shadow-inner pointer-events-none';
+                        cell.appendChild(dot);
+                    } else if (DOUBLE_DOT_FRETS.includes(fp.fret)) {
+                        const dotTop = document.createElement('div');
+                        dotTop.className = 'absolute top-[25%] w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-100/80 shadow-inner pointer-events-none';
+                        const dotBot = document.createElement('div');
+                        dotBot.className = 'absolute bottom-[25%] w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-100/80 shadow-inner pointer-events-none';
+                        cell.appendChild(dotTop);
+                        cell.appendChild(dotBot);
+                    }
+                }
+                boardEl.appendChild(cell);
+
+                // フレット番号ラベル（下部）
+                const numLabel = document.createElement('div');
+                numLabel.style.left = `${fp.leftPct}%`;
+                numLabel.style.width = `${fp.widthPct}%`;
+                numLabel.className = 'absolute top-0 bottom-0 flex items-center justify-center';
+                if (fp.fret === 0) {
+                    numLabel.textContent = '開放';
+                    numLabel.classList.add('text-[9px]', 'text-slate-500');
+                } else {
+                    numLabel.textContent = fp.fret;
+                    if (SINGLE_DOT_FRETS.includes(fp.fret) || DOUBLE_DOT_FRETS.includes(fp.fret)) {
+                        numLabel.classList.add('text-amber-400', 'font-bold');
+                    }
+                }
+                numbersEl.appendChild(numLabel);
+            });
+
+            // 2. 6本の弦の描画（上から1弦〜6弦：構えた時の目線と同じ配置）
+            STRINGS_CONFIG.forEach((strCfg, index) => {
+                // 上下余白を持たせて均等配置（8% 〜 92%）
+                const topPct = 8 + (index * (84 / 5));
+
+                const stringContainer = document.createElement('div');
+                stringContainer.style.top = `${topPct}%`;
+                stringContainer.className = 'absolute left-0 right-0 -translate-y-1/2 flex items-center z-10 pointer-events-none';
+
+                // 弦のライン
+                const line = document.createElement('div');
+                line.className = `w-full string-${strCfg.stringNum}`;
+                stringContainer.appendChild(line);
+
+                // 左端（開放弦エリア）に弦番号＆開放音名バッジ
+                const openBadge = document.createElement('div');
+                openBadge.style.width = `${fretPositions[0].widthPct}%`;
+                openBadge.className = 'absolute left-0 flex items-center justify-center';
+                openBadge.innerHTML = `<span class="px-1 py-0.2 rounded bg-slate-800/95 text-[9px] sm:text-[10px] font-bold text-slate-300 border border-slate-600 shadow">${strCfg.stringNum}</span>`;
+                stringContainer.appendChild(openBadge);
+
+                boardEl.appendChild(stringContainer);
+            });
+
+            // 3. 出題ターゲットマーカーの配置
+            if (state.currentQuestion) {
+                const q = state.currentQuestion;
+                const fp = fretPositions[q.fret];
+                const strIndex = q.stringNum - 1;
+                const topPct = 8 + (strIndex * (84 / 5));
+
+                const marker = document.createElement('div');
+                marker.id = 'active-target-marker';
+                marker.style.left = `${fp.centerPct}%`;
+                marker.style.top = `${topPct}%`;
+                marker.className = 'target-marker absolute z-20 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-red-600 border-2 border-white flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-lg';
+                marker.textContent = '?';
+
+                boardEl.appendChild(marker);
+            }
+        }
+
+        // ==========================================
+        // 4. 問題生成＆回答判定ロジック
+        // ==========================================
+        function generateQuestion() {
+            // 条件に合う候補プールをすべて列挙
+            const candidates = [];
+            const startFret = state.excludeOpenStrings ? 1 : 0;
+
+            for (const strNum of state.selectedStrings) {
+                const strCfg = STRINGS_CONFIG.find(s => s.stringNum === strNum);
+                const openNoteIdx = CHROMATIC_NOTES.indexOf(strCfg.openNote);
+
+                for (let fret = startFret; fret <= state.maxFret; fret++) {
+                    const noteIdx = (openNoteIdx + fret) % 12;
+                    const noteName = CHROMATIC_NOTES[noteIdx];
+
+                    // #・♭除外オプションが有効な場合
+                    if (state.excludeAccidentals && noteName.includes('#')) {
+                        continue;
+                    }
+
+                    candidates.push({
+                        stringNum: strNum,
+                        fret: fret,
+                        note: noteName,
+                        midi: strCfg.baseMidi + fret
+                    });
+                }
+            }
+
+            // 万が一候補が空になった場合のフォールバック
+            if (candidates.length === 0) {
+                candidates.push({ stringNum: 6, fret: 5, note: 'A', midi: 45 });
+            }
+
+            // 前回と全く同じ問題が連続しないように抽選
+            let nextQ;
+            if (candidates.length > 1 && state.currentQuestion) {
+                const filtered = candidates.filter(c => !(c.stringNum === state.currentQuestion.stringNum && c.fret === state.currentQuestion.fret));
+                nextQ = filtered[Math.floor(Math.random() * filtered.length)];
+            } else {
+                nextQ = candidates[Math.floor(Math.random() * candidates.length)];
+            }
+
+            state.currentQuestion = nextQ;
+            state.isAnswering = false;
+
+            // UI更新
+            const fretText = nextQ.fret === 0 ? '開放弦 (0フレット)' : `${nextQ.fret}フレット`;
+            document.getElementById('question-badge').textContent = `第${nextQ.stringNum}弦 / ${fretText}`;
+
+            const fb = document.getElementById('feedback-msg');
+            fb.classList.add('opacity-0');
+
+            renderFretboard();
+            playGuitarTone(nextQ.midi);
+        }
+
+        function submitAnswer(selectedNote) {
+            if (!state.currentQuestion || state.isAnswering) return;
+
+            const isCorrect = (selectedNote === state.currentQuestion.note);
+            const fb = document.getElementById('feedback-msg');
+            const marker = document.getElementById('active-target-marker');
+
+            state.stats.total++;
+
+            if (isCorrect) {
+                state.isAnswering = true;
+                state.stats.correct++;
+                state.stats.streak++;
+
+                // マーカーを緑色の正解表示に変化
+                if (marker) {
+                    marker.classList.remove('bg-red-600', 'target-marker');
+                    marker.classList.add('bg-emerald-500', 'scale-110');
+                    marker.textContent = formatNoteDisplay(state.currentQuestion.note);
+                }
+
+                fb.textContent = `⭕ 正解！ (${formatNoteDisplay(state.currentQuestion.note)})`;
+                fb.className = 'text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all duration-200 opacity-100';
+
+                playEffectSound(true);
+                updateScoreUI();
+
+                // 0.75秒後に次の問題へ
+                setTimeout(() => {
+                    generateQuestion();
+                }, 750);
+            } else {
+                // 不正解時は連続記録リセット＆再挑戦可能
+                state.stats.streak = 0;
+
+                fb.textContent = `❌ 違います（選択: ${formatNoteDisplay(selectedNote)}）`;
+                fb.className = 'text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 transition-all duration-200 opacity-100';
+
+                // マーカーを軽く揺らす
+                if (marker) {
+                    marker.classList.add('animate-bounce');
+                    setTimeout(() => marker.classList.remove('animate-bounce'), 400);
+                }
+
+                playEffectSound(false);
+                updateScoreUI();
+            }
+        }
+
+        function formatNoteDisplay(note) {
+            const map = {
+                'C#': 'C♯ / D♭',
+                'D#': 'D♯ / E♭',
+                'F#': 'F♯ / G♭',
+                'G#': 'G♯ / A♭',
+                'A#': 'A♯ / B♭'
+            };
+            return map[note] || note;
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-correct').textContent = state.stats.correct;
+            document.getElementById('score-streak').textContent = state.stats.streak;
+            const rate = state.stats.total === 0 ? 0 : Math.round((state.stats.correct / state.stats.total) * 100);
+            document.getElementById('score-rate').textContent = `${rate}%`;
+        }
+
+        function resetScore() {
+            state.stats = { correct: 0, total: 0, streak: 0 };
+            updateScoreUI();
+        }
+
+        // ==========================================
+        // 5. オプション設定モーダル制御
+        // ==========================================
+        function toggleSettingsModal(show) {
+            const modal = document.getElementById('settings-modal');
+            if (show) {
+                // 現在の状態をフォームに同期
+                document.querySelectorAll('.string-opt').forEach(cb => {
+                    cb.checked = state.selectedStrings.includes(parseInt(cb.value, 10));
+                });
+                document.getElementById('opt-exclude-accidentals').checked = state.excludeAccidentals;
+                document.getElementById('opt-exclude-open').checked = state.excludeOpenStrings;
+                document.getElementById('opt-max-fret').value = state.maxFret;
+                document.getElementById('max-fret-label').textContent = `${state.maxFret}フレットまで`;
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // 最低1本の弦が選択されている状態を維持
+        function validateStringSelection(checkbox) {
+            const checkedCount = document.querySelectorAll('.string-opt:checked').length;
+            if (checkedCount === 0) {
+                checkbox.checked = true;
+            }
+        }
+
+        function selectAllStrings() {
+            document.querySelectorAll('.string-opt').forEach(cb => cb.checked = true);
+        }
+
+        function applySettings() {
+            const selected = [];
+            document.querySelectorAll('.string-opt:checked').forEach(cb => {
+                selected.push(parseInt(cb.value, 10));
+            });
+
+            state.selectedStrings = selected.length > 0 ? selected : [1, 2, 3, 4, 5, 6];
+            state.excludeAccidentals = document.getElementById('opt-exclude-accidentals').checked;
+            state.excludeOpenStrings = document.getElementById('opt-exclude-open').checked;
+            state.maxFret = parseInt(document.getElementById('opt-max-fret').value, 10);
+
+            // 回答ボタンのUI更新（#・♭除外時は派生音ボタンを非表示/無効化）
+            const accRow = document.getElementById('accidental-buttons-row');
+            if (state.excludeAccidentals) {
+                accRow.classList.add('opacity-25', 'pointer-events-none');
+            } else {
+                accRow.classList.remove('opacity-25', 'pointer-events-none');
+            }
+
+            // ヘッダーの設定サマリーテキスト更新
+            const strLabel = state.selectedStrings.length === 6
+                ? '全弦'
+                : state.selectedStrings.sort((a, b) => a - b).map(s => `${s}弦`).join('・');
+            const accLabel = state.excludeAccidentals ? '幹音のみ' : '#・♭あり';
+            const openLabel = state.excludeOpenStrings ? '開放なし' : '開放あり';
+            document.getElementById('filter-summary-text').textContent = `${strLabel} / ${accLabel} / ${openLabel}`;
+
+            toggleSettingsModal(false);
+            generateQuestion();
+        }
+
+        // ==========================================
+        // 6. 初期化＆キーボードショートカット対応
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            generateQuestion();
+        });
+
+        // 画面リサイズ時の再描画
+        window.addEventListener('resize', () => {
+            renderFretboard();
+        });
+
+        // PC動作確認用のキーボード入力サポート (C, D, E, F, G, A, B)
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (NATURAL_NOTES.includes(key)) {
+                submitAnswer(key);
+            }
+        });
+    </script>
+</body>
+</html>
